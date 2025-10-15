@@ -213,12 +213,14 @@ __marimo__/
 # --------------------------
 #       CLAUDE CODE
 #---------------------------
+
 # claude code setttings
 .claude
 
 # --------------------------
 #           VSC
 #---------------------------
+
 # vsc setttings
 .vscode
 
