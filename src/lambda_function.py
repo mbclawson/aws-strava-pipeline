@@ -39,7 +39,7 @@ def get_strava_secrets():
 
     return client_id, client_secret, refresh_token, client, secret_json
 
-def refresh_access_token():
+def refresh_access_token() -> str:
 
     client_id, client_secret, refresh_token, client, secret_json = get_strava_secrets()
 
@@ -92,12 +92,12 @@ def get_all_strava_activities() -> list:
             all_activity_data.extend(current_page_data)
             print(f'appended page {page} to all data dict')
 
-            # check if response is empty or the page number is greater than 20.  if so, break the loop
-            if not current_page_data or page > 20:
-                print('empty response received or page number greater than 20. exiting loop.\n')
+            # check if response is empty - if so, we've fetched all pages
+            if not current_page_data:
+                print('empty response received. exiting loop.\n')
                 break
-            else:
-                page += 1
+
+            page += 1
 
     return all_activity_data
 
@@ -129,4 +129,4 @@ def upload_csv_to_s3(event, context):
     print('activities.csv uploaded to S3!\n')
 
 if __name__ == "__main__":
-    upload_csv_to_s3()
+    upload_csv_to_s3(None, None)
