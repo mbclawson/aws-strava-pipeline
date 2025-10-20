@@ -1,8 +1,3 @@
-# read tokens from secrets manager
-# refresh tokens with api call -> write back to secrets manager
-# with updated tokens, hit paginated api, create csv in memory
-# write to s3 bucket
-
 import boto3
 from botocore.exceptions import ClientError
 import requests
@@ -15,7 +10,6 @@ def get_strava_secrets():
     secret_name = "simple-strava-api-secrets"
     region_name = "us-west-2"
 
-    # Create a Secrets Manager client
     session = boto3.session.Session()
     client = session.client(
         service_name='secretsmanager',
@@ -38,6 +32,7 @@ def get_strava_secrets():
     refresh_token = secret_json['refresh_token']
 
     return client_id, client_secret, refresh_token, client, secret_json
+
 
 def refresh_access_token() -> str:
 
@@ -68,6 +63,7 @@ def refresh_access_token() -> str:
     new_access_token = response_json['access_token']
 
     return new_access_token
+
 
 def get_all_strava_activities() -> list:
     url = 'https://www.strava.com/api/v3/athlete/activities'
@@ -101,16 +97,16 @@ def get_all_strava_activities() -> list:
 
     return all_activity_data
 
+
 def upload_csv_to_s3(event, context):
     all_activity_data = get_all_strava_activities()
     df = pd.json_normalize(all_activity_data)
 
-    # Create CSV in memory
     csv_buffer = StringIO()
     df.to_csv(csv_buffer, index=False)
     csv_data = csv_buffer.getvalue()
 
-    # Upload to S3
+    # upload to s3
     bucket_name = "simple-strava-activities"
     region_name = "us-west-2"
 
@@ -127,6 +123,7 @@ def upload_csv_to_s3(event, context):
     )
 
     print('activities.csv uploaded to S3!\n')
+
 
 if __name__ == "__main__":
     upload_csv_to_s3(None, None)
